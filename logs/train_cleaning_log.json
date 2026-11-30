@@ -88,7 +88,7 @@
       "column": "feature columns",
       "action": "missing values LEFT OPEN; the 'median / mode' plan goes to nb3 onwards",
       "reason": "a fill computed here would be computed over the rows each later notebook holds out to score on, so the file would carry a value derived from its own test set; the plan won the comparison and each notebook applies it inside its own split",
-      "rows_affected": 6290,
+      "rows_affected": 6227,
       "carries": {
         "applied": false,
         "fill": {
