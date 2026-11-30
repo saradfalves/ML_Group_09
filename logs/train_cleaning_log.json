@@ -59,12 +59,11 @@
     },
     {
       "column": "days_since_previous_purchase, spend_365d",
-      "action": "invalid values -> NaN ('blank the cell')",
-      "reason": "a day count cannot be negative, and a 365-day spend cannot be negative or larger than the customer's total spend; the -4 in the day column and the 1,000,000,000 in spend_365d are placeholder codes, not real values; 63 of 6,469 rows carry an impossible value; against blanking, clipping to zero scored -0.0005 +/- 0.0010, dropping the rows -0.0024 +/- 0.0010 and keeping them with a flag -0.0191 +/- 0.0038",
+      "action": "keep impossible values and add out-of-domain flags",
+      "reason": "Keeping and flagging scored F1 0.7322, +0.0091 vs blanking, with paired SEM 0.0046; it beat blanking on 5 of 5",
       "rows_affected": 63,
       "carries": {
-        "treatment": "blank",
-        "becomes": null,
+        "treatment": "keep_and_flag",
         "columns": [
           "days_since_previous_purchase",
           "spend_365d"
@@ -78,7 +77,7 @@
     {
       "column": "customer_id",
       "action": "keep every row",
-      "reason": "keeping every row scored +0.1035 +/- 0.0186 against the earliest-ID rule; one row per customer keeps 607 of 6,469 rows and moves the repeat rate from 0.5597 to 0.2636; customers are kept apart by splitting on customer_id",
+      "reason": "keeping every row scored +0.1591 +/- 0.1044 against the earliest-ID rule; one row per customer keeps 607 of 6,469 rows and moves the repeat rate from 0.5597 to 0.2636; the splits are time-ordered, so every validation purchase is later than its training purchases",
       "rows_affected": 0,
       "carries": {
         "key": "customer_id",
@@ -87,13 +86,13 @@
     },
     {
       "column": "feature columns",
-      "action": "missing values LEFT OPEN; the 'zero / mode' plan goes to nb3 onwards",
+      "action": "missing values LEFT OPEN; the 'median / mode' plan goes to nb3 onwards",
       "reason": "a fill computed here would be computed over the rows each later notebook holds out to score on, so the file would carry a value derived from its own test set; the plan won the comparison and each notebook applies it inside its own split",
       "rows_affected": 6290,
       "carries": {
         "applied": false,
         "fill": {
-          "numeric": "zero",
+          "numeric": "median",
           "categorical": "mode"
         },
         "numeric": [
@@ -138,13 +137,15 @@
       }
     },
     {
-      "column": "log1p columns",
-      "action": "outlier treatment: log1p",
-      "reason": "five outlier treatments were compared on 20 paired splits of identical held-out customers; log1p scored F1 0.7024, +0.0083 +/- 0.0018 against keeping every row; log1p fits nothing, so each later notebook applies it inside its own split",
-      "rows_affected": 26,
+      "column": "numeric outliers",
+      "action": "winsorize at the 1st and 99th percentiles",
+      "reason": "Five outlier treatments were compared on five paired, time-ordered splits. Winsorizing scored F1 0.7294, +0.0066 +/- 0.0039 versus keeping values unchanged, and beat keeping them on 4 of 5 splits. The percentile limits should be fitted on each training split only.",
+      "rows_affected": 0,
       "carries": {
         "applied": false,
-        "transform": "log1p",
+        "transform": "winsorize",
+        "lower_quantile": 0.01,
+        "upper_quantile": 0.99,
         "columns": [
           "Total a Pagar",
           "Total Bruto",
@@ -155,7 +156,9 @@
           "Total Desc_ Linha",
           "Custo",
           "N_ Detalhes",
+          "invoice_count_current_purchase",
           "days_since_previous_purchase",
+          "customer_tenure_days",
           "prior_purchase_count",
           "prior_total_spend",
           "prior_mean_purchase_value",
@@ -171,10 +174,11 @@
           "purchase_count_180d",
           "spend_180d",
           "purchase_count_365d",
-          "spend_365d"
+          "spend_365d",
+          "random_noise"
         ],
-        "outliers": "keep",
-        "rule_tested": "log1p against IQR, z-score and winsorizing"
+        "fit_on": "training split",
+        "rule_tested": "winsorize 1/99 against IQR, z-score, log1p, and keep"
       }
     }
   ]
