@@ -60,7 +60,7 @@
     {
       "column": "days_since_previous_purchase, spend_365d",
       "action": "keep impossible values and add out-of-domain flags",
-      "reason": "Keeping and flagging scored F1 0.7322, +0.0091 vs blanking, with paired SEM 0.0046; it beat blanking on 5 of 5",
+      "reason": "Keeping and flagging scored F1 0.7315, +0.0091 vs blanking, with paired SEM 0.0043; it beat blanking on 5 of 5",
       "rows_affected": 63,
       "carries": {
         "treatment": "keep_and_flag",
@@ -77,7 +77,7 @@
     {
       "column": "customer_id",
       "action": "keep every row",
-      "reason": "keeping every row scored +0.1591 +/- 0.1044 against the earliest-ID rule; one row per customer keeps 607 of 6,469 rows and moves the repeat rate from 0.5597 to 0.2636; the splits are time-ordered, so every validation purchase is later than its training purchases",
+      "reason": "keeping every row scored +0.1281 +/- 0.1229 against the earliest-ID rule; one row per customer keeps 607 of 6,469 rows and moves the repeat rate from 0.5597 to 0.2636; the splits are time-ordered, so every validation purchase is later than its training purchases",
       "rows_affected": 0,
       "carries": {
         "key": "customer_id",
