@@ -1,6 +1,6 @@
 # ML Group 09 – Repeat Purchase Prediction
 
-We predict whether a wholesale customer will buy again within 90 days of a purchase. The project compares five classifiers on later purchases and averages predictions from logistic regression, random forest and gradient boosting for the final submission.
+We predict whether a wholesale customer will buy again within 90 days of a purchase. The project compares five classifiers on later purchases and averages the predictions of the random forest and gradient boosting for the final submission.
 
 ## Running the project
 
